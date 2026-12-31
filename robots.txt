@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pillpromise.github.io/sitemap.xml
