@@ -3301,6 +3301,40 @@ button,a{touch-action:manipulation}
  .large-btn{min-height:40px;padding:6px 11px;font-size:13px}
  .hero-btns{display:inline-flex;gap:6px;align-items:center}
 }
+/* ===== 2027-01-01 muse2 공개본 점검 마감 =====
+   가족 추가 글자 꺾임, 바꾸기·빼기 겹침, 하단 고정 바 가림을 없앱니다. */
+/* 가족 버튼: 이름은 띄어쓰기에서만 접고 글자 단위로 꺾지 않습니다 */
+.owner-btn .ob-name{word-break:keep-all;overflow-wrap:anywhere}
+#ownerBar .owner-btn.owner-add,.owner-btns .owner-btn.owner-add{flex:1 1 150px;min-width:150px}
+#ownerBar .owner-btn.owner-add .ob-name,.owner-btns .owner-btn.owner-add .ob-name{white-space:nowrap;word-break:keep-all}
+#ownerBar .owner-btn.owner-add .ob-count,.owner-btns .owner-btn.owner-add .ob-count{word-break:keep-all}
+.fam-add-row button{white-space:nowrap;word-break:keep-all;flex:none}
+/* 고른 약 카드: 빼기 버튼을 절대 위치에서 빼내 바꾸기 버튼과 나란히 둡니다 */
+.picked-card{gap:8px}
+.picked-change{flex:none}
+.picked-remove{position:static;flex:none;width:44px;height:44px;min-height:44px}
+/* 함량 미상 칩: 이름·이유가 길어도 총량 % 옆에서 접혀 읽힙니다 */
+.miss-chip-detail{display:inline-block;border-radius:14px;text-align:left;line-height:1.5;
+ word-break:keep-all;overflow-wrap:anywhere;max-width:100%;margin-top:6px}
+.miss-chip-detail b{font-weight:800}
+@media(max-width:760px){
+ /* 하단 고정 탭바(높이 약 64px)보다 넉넉히 비워 마지막 본문이 가려지지 않게 */
+ body{padding-bottom:calc(98px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ body.dock-on{padding-bottom:calc(202px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ html{scroll-padding-bottom:calc(98px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .dock{max-width:calc(100vw - 24px)}
+ /* 고른 약 상세 카드 버튼: 4개를 2열로 나눠 글자가 겹치지 않게 */
+ .pick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pick-actions button{min-width:0;white-space:normal;word-break:keep-all;
+  line-height:1.3;padding:6px 4px}
+ /* 큰 글씨 모드에서도 탭바·도크가 본문을 덮지 않게 여백을 더 줍니다 */
+ body.large-text{padding-bottom:calc(116px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ body.large-text.dock-on{padding-bottom:calc(230px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ body.large-text #ownerBar .owner-btn.owner-add,
+ body.large-text .owner-btns .owner-btn.owner-add{flex-basis:170px;min-width:170px}
+ /* 큰 글씨 확대(zoom)만큼 도크 폭을 줄여 화면 밖으로 넘치지 않게 */
+ body.large-text .dock{width:calc((100vw - 24px)/1.14)}
+}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -5844,7 +5878,10 @@ function analyze(list,condArg){
     var src="고른 약들의 식약처 허가정보 성분표로 확인했습니다.";
     if(k==="apap")
       push("same",3,"같은 성분","같은 성분 중복 — 아세트아미노펜",
-        names+" 모두에 들어 있습니다. 허가사항에도 “아세트아미노펜이 든 다른 제품과 함께 복용하여서는 안 된다”고 적혀 있고, 하루 총량 4,000mg을 넘기면 간이 상할 위험이 커집니다.",src,prods);
+        names+" 모두에 들어 있습니다. 허가사항에도 “아세트아미노펜이 든 다른 제품과 함께 복용하여서는 안 된다”고 적혀 있습니다. "+
+        (list.some(isChildDrug)
+          ?"어린이 약은 체중으로 양을 정하므로 성인 하루 총량 기준은 적용하지 않습니다. 제품 설명서의 체중별 용법(체중 kg당 양과 하루 횟수)을 먼저 보고, 같은 성분이 겹치면 더 먹이기 전에 약사·의사와 확인하세요."
+          :"하루 총량 4,000mg을 넘기면 간이 상할 위험이 커집니다."),src,prods);
     else if(isNsaidCanon(k))
       push("same",3,"같은 성분","같은 성분 중복 — "+nm,
         names+" 모두에 들어 있습니다. 이름이 달라도 같은 약을 두 번 먹는 것과 같습니다. 합친 양이 제품 상한을 넘지 않게 하세요.",src,prods);
@@ -6670,8 +6707,12 @@ function missingChipHTML(list,key){
      !((FAMILY[activeMember].suppMg||{}).caffeine))
     items=items.concat([{name:"카페인 영양제",reason:"라벨 mg을 적지 않아서 총량에서 뺐습니다"}]);
   if(!items.length)return "";
-  return ' <span class="miss-chip" title="'+escHtml(items.map(function(x){return x.name}).join(", "))+
-    '">함량 미상 '+items.length+'개 빠져 있음 — 실제 합계는 더 클 수 있습니다</span>';
+  /* 개수만 적지 않고 약 이름과 빠진 이유를 총량 % 바로 옆 칩에 그대로 적습니다.
+     접거나 title 속성에 숨기지 않아 눌러 보지 않아도 바로 읽힙니다. */
+  return items.map(function(x){
+    return ' <span class="miss-chip miss-chip-detail"><b>함량 미상 · '+escHtml(x.name)+
+      ' 빠짐</b> — '+escHtml(x.reason)+'. 실제 합계는 더 클 수 있습니다</span>';
+  }).join("");
 }
 function basisLineHTML(lim,childMode){
   if(childMode)
@@ -6771,9 +6812,10 @@ function amountUnknownItems(list,onlyKey,includeNoIng){
   return items;
 }
 function excludedChipsHTML(list,onlyKey,totals){
-  var items=amountUnknownItems(list,onlyKey,onlyKey?false:true);
+  var allItems=amountUnknownItems(list,onlyKey,onlyKey?false:true);
+  var items=allItems;
   if(!onlyKey&&totals){
-    /* 성분별 게이지 아래에 이미 붙은 것은 전체 목록에서 다시 적지 않습니다.
+    /* 성분별 게이지 % 옆에 이미 붙은 것은 전체 목록에서 다시 적지 않습니다.
        게이지가 없는 성분·성분 정보 없는 약·감기 보조 성분만 남깁니다. */
     items=items.filter(function(x){
       if(!x.key)return true;
@@ -6782,6 +6824,12 @@ function excludedChipsHTML(list,onlyKey,totals){
   }
   if(!items.length){
     if(onlyKey)return "";
+    /* 게이지 옆 칩에 이미 빠진 약이 적혀 있으면 아래에 "빠진 약 없음"을
+       함께 내지 않습니다. 카페인 영양제 함량 미상 칩도 마찬가지입니다. */
+    var suppMiss=typeof FAMILY!=="undefined"&&FAMILY[activeMember]&&
+      (FAMILY[activeMember].supps||[]).indexOf("caffeine")>=0&&
+      !((FAMILY[activeMember].suppMg||{}).caffeine);
+    if(allItems.length||suppMiss)return "";
     return '<div class="excl-wrap"><p class="excl-title">합계에서 빠진 것</p>'+
       '<div class="g-excl" aria-label="합산에서 빠진 것"><span class="excl-ok">'+
       "빠진 약 없음 — 고른 약의 아는 함량을 모두 더했습니다</span></div></div>";
