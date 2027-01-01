@@ -1,0 +1,80 @@
+{
+  "background_color": "#edf1ee",
+  "categories": [
+    "health",
+    "medical"
+  ],
+  "description": "같이 먹어도 될까? 약 2~5개를 고르면 겹치는 성분·병용금기와 오늘 성분 총량을 봅니다.",
+  "dir": "ltr",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "../",
+  "lang": "ko",
+  "name": "약속 — 약을 챙기는 약속",
+  "orientation": "portrait",
+  "scope": "../",
+  "short_name": "약속",
+  "shortcuts": [
+    {
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "icon-192.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "같이 먹기 확인",
+      "short_name": "같이 먹기",
+      "url": "../#checker"
+    },
+    {
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "icon-192.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "내 약장",
+      "short_name": "약장",
+      "url": "../#family"
+    },
+    {
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "icon-192.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "주변 약국",
+      "short_name": "약국",
+      "url": "../#pharmacy"
+    }
+  ],
+  "start_url": "../",
+  "theme_color": "#0c7a5f"
+}
